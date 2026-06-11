@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Forge — Build Your Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style id="cv-dynamic-styles"></style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">CV <span>Forge</span></div>
+  <div class="header-actions">
+    <button class="btn btn-ghost" onclick="openAiModal()">✦ AI Suggest</button>
+    <button class="btn btn-ghost" onclick="printCV()">🖨 Print</button>
+    <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-tabs">
+      <button class="tab active" onclick="switchTab('content',this)">Content</button>
+      <button class="tab" onclick="switchTab('sections',this)">Sections</button>
+      <button class="tab" onclick="switchTab('design',this)">Design</button>
+    </div>
+
+    <!-- CONTENT TAB -->
+    <div id="tab-content" class="tab-content active">
+      <div class="section-block open">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">👤 Personal Info</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div class="field-group"><label>Full Name</label><input type="text" id="f-name" placeholder="Jane Doe" oninput="updateCV()"></div>
+          <div class="field-group"><label>Job Title</label><input type="text" id="f-title" placeholder="Senior Product Designer" oninput="updateCV()"></div>
+          <div class="field-group"><label>Email</label><input type="email" id="f-email" placeholder="jane@example.com" oninput="updateCV()"></div>
+          <div class="field-group"><label>Phone</label><input type="tel" id="f-phone" placeholder="+1 555 000 0000" oninput="updateCV()"></div>
+          <div class="field-group"><label>Location</label><input type="text" id="f-location" placeholder="New York, USA" oninput="updateCV()"></div>
+          <div class="field-group"><label>LinkedIn / Website</label><input type="text" id="f-link" placeholder="linkedin.com/in/janedoe" oninput="updateCV()"></div>
+        </div>
+      </div>
+
+      <div class="section-block open">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">📝 Professional Summary</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <textarea id="f-summary" rows="4" placeholder="A passionate professional with 8+ years experience..." oninput="updateCV()"></textarea>
+        </div>
+      </div>
+
+      <div class="section-block open">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">💼 Experience</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="exp-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addEntry('exp')">+ Add Position</button>
+        </div>
+      </div>
+
+      <div class="section-block open">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">🎓 Education</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="edu-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addEntry('edu')">+ Add Education</button>
+        </div>
+      </div>
+
+      <div class="section-block open">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">⚡ Skills</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="skill-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addSkill()">+ Add Skill</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">🌐 Languages</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="lang-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addLanguage()">+ Add Language</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">🚀 Projects</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="proj-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addEntry('proj')">+ Add Project</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">🏅 Certifications</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="cert-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addEntry('cert')">+ Add Certification</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTIONS TAB -->
+    <div id="tab-sections" class="tab-content">
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">Toggle which sections appear on your CV.</p>
+      <div class="sections-list" id="sections-list"></div>
+    </div>
+
+    <!-- DESIGN TAB -->
+    <div id="tab-design" class="tab-content">
+      <div class="ai-box">
+        <div class="ai-box-title">✦ AI Color Picker</div>
+        <p>Not sure what palette to use? Let AI suggest one based on your profession.</p>
+        <button class="btn btn-ai btn-sm" style="margin-top:10px;width:100%" onclick="aiSuggestColors()">✦ Generate Palette</button>
+      </div>
+
+      <div class="color-group">
+        <label>Preset Palettes</label>
+        <div class="palette-suggestions" id="palettes"></div>
+      </div>
+
+      <div class="color-group">
+        <label>Customize Colors</label>
+        <div class="color-grid">
+          <div class="color-field">
+            <label>Header BG</label>
+            <div class="color-input-wrap">
+              <input type="color" id="c-primary" value="#1a1a2e" oninput="applyColor('primary',this.value)">
+              <input class="color-hex" id="c-primary-hex" value="#1a1a2e" oninput="syncColorFromHex('primary',this.value)">
+            </div>
+          </div>
+          <div class="color-field">
+            <label>Accent</label>
+            <div class="color-input-wrap">
+              <input type="color" id="c-accent" value="#C0392B" oninput="applyColor('accent',this.value)">
+              <input class="color-hex" id="c-accent-hex" value="#C0392B" oninput="syncColorFromHex('accent',this.value)">
+            </div>
+          </div>
+          <div class="color-field">
+            <label>Background</label>
+            <div class="color-input-wrap">
+              <input type="color" id="c-bg" value="#ffffff" oninput="applyColor('bg',this.value)">
+              <input class="color-hex" id="c-bg-hex" value="#ffffff" oninput="syncColorFromHex('bg',this.value)">
+            </div>
+          </div>
+          <div class="color-field">
+            <label>Body Text</label>
+            <div class="color-input-wrap">
+              <input type="color" id="c-text" value="#1a1a1a" oninput="applyColor('text',this.value)">
+              <input class="color-hex" id="c-text-hex" value="#1a1a1a" oninput="syncColorFromHex('text',this.value)">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="color-group">
+        <label>Font Style</label>
+        <div class="font-grid" id="font-grid"></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="color-group">
+        <label>Layout Template</label>
+        <div class="template-grid" id="template-grid"></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="preview-area">
+    <div class="preview-toolbar">
+      <span class="preview-label">Live Preview</span>
+      <div class="zoom-controls">
+        <button class="zoom-btn" onclick="zoom(-10)">−</button>
+        <span id="zoom-val">85%</span>
+        <button class="zoom-btn" onclick="zoom(10)">+</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="printCV()">🖨 Print</button>
+      <button class="btn btn-primary btn-sm" onclick="downloadPDF()">⬇ Download</button>
+    </div>
+    <div class="cv-wrapper" id="cv-wrapper">
+      <div id="cv-document"></div>
+    </div>
+  </main>
+</div>
+
+<!-- AI MODAL -->
+<div class="modal-overlay" id="ai-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">✦ AI Suggestions</span>
+      <button class="modal-close" onclick="closeAiModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label>Your Profession / Industry</label>
+        <input type="text" id="ai-profession" placeholder="e.g. Software Engineer, Graphic Designer, Nurse...">
+      </div>
+      <div class="field-group">
+        <label>What would you like help with?</label>
+        <select id="ai-task">
+          <option value="colors">Color palette suggestion</option>
+          <option value="sections">Which sections to include</option>
+          <option value="summary">Write a professional summary</option>
+          <option value="all">Everything — full CV suggestion</option>
+        </select>
+      </div>
+      <button class="btn btn-ai" style="width:100%;justify-content:center;margin-bottom:12px" onclick="runAI()">✦ Generate Suggestion</button>
+      <div id="ai-result"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeAiModal()">Close</button>
+      <button class="btn btn-primary" id="ai-apply-btn" onclick="applyAiSuggestion()" style="display:none">Apply Suggestion</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
