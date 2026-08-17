@@ -2,25 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CV Forge — Build Your Story</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CV Forge</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Lato:wght@300;400;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
 <style id="cv-dynamic-styles"></style>
-  <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header>
   <div class="logo">CV <span>Forge</span></div>
   <div class="header-actions">
-    <button class="btn btn-ghost" onclick="openAiModal()">✦ AI Suggest</button>
     <button class="btn btn-ghost" onclick="printCV()">🖨 Print</button>
     <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download</button>
   </div>
 </header>
 
+<!-- MOBILE TAB BAR -->
+<div class="mobile-tabbar">
+  <button class="mobile-tab active" onclick="showMobilePanel('editor')">✏️ Edit</button>
+  <button class="mobile-tab" onclick="showMobilePanel('preview')">👁 Preview</button>
+</div>
+
 <div class="workspace">
-  <aside class="sidebar">
+
+  <!-- SIDEBAR / EDITOR -->
+  <aside class="sidebar" id="sidebar">
     <div class="sidebar-tabs">
       <button class="tab active" onclick="switchTab('content',this)">Content</button>
       <button class="tab" onclick="switchTab('sections',this)">Sections</button>
@@ -29,6 +36,21 @@
 
     <!-- CONTENT TAB -->
     <div id="tab-content" class="tab-content active">
+
+      <!-- Photo upload (shown only for photo templates) -->
+      <div id="photo-block" class="photo-upload-block" style="display:none">
+        <div class="photo-preview" id="photo-preview" onclick="document.getElementById('photo-input').click()">
+          <span id="photo-label">+ Add Photo</span>
+          <img id="photo-img" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:50%">
+        </div>
+        <div style="flex:1">
+          <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="loadPhoto(this)">
+          <button class="btn btn-ghost btn-sm" onclick="document.getElementById('photo-input').click()">Upload Photo</button>
+          <button class="btn btn-danger btn-sm" onclick="clearPhoto()" style="margin-top:6px">Remove</button>
+          <p style="font-size:0.72rem;color:var(--muted);margin-top:6px">Square image recommended</p>
+        </div>
+      </div>
+
       <div class="section-block open">
         <div class="section-block-header" onclick="toggleBlock(this)">
           <div class="section-block-title">👤 Personal Info</div><span class="chevron">▼</span>
@@ -39,7 +61,7 @@
           <div class="field-group"><label>Email</label><input type="email" id="f-email" placeholder="jane@example.com" oninput="updateCV()"></div>
           <div class="field-group"><label>Phone</label><input type="tel" id="f-phone" placeholder="+1 555 000 0000" oninput="updateCV()"></div>
           <div class="field-group"><label>Location</label><input type="text" id="f-location" placeholder="New York, USA" oninput="updateCV()"></div>
-          <div class="field-group"><label>LinkedIn / Website</label><input type="text" id="f-link" placeholder="linkedin.com/in/janedoe" oninput="updateCV()"></div>
+          <div class="field-group"><label>Website / LinkedIn</label><input type="text" id="f-link" placeholder="linkedin.com/in/janedoe" oninput="updateCV()"></div>
         </div>
       </div>
 
@@ -48,7 +70,7 @@
           <div class="section-block-title">📝 Professional Summary</div><span class="chevron">▼</span>
         </div>
         <div class="section-block-body">
-          <textarea id="f-summary" rows="4" placeholder="A passionate professional with 8+ years experience..." oninput="updateCV()"></textarea>
+          <textarea id="f-summary" rows="4" placeholder="Brief overview of your experience and goals..." oninput="updateCV()"></textarea>
         </div>
       </div>
 
@@ -77,8 +99,8 @@
           <div class="section-block-title">⚡ Skills</div><span class="chevron">▼</span>
         </div>
         <div class="section-block-body">
-          <div id="skill-list"></div>
-          <button class="btn btn-add btn-sm" onclick="addSkill()">+ Add Skill</button>
+          <p style="font-size:0.75rem;color:var(--muted);margin-bottom:10px">Add skills as keywords — comma separated or one per line.</p>
+          <textarea id="f-skills" rows="4" placeholder="e.g. Project Management, Python, Adobe XD, Team Leadership" oninput="updateCV()"></textarea>
         </div>
       </div>
 
@@ -111,6 +133,39 @@
           <button class="btn btn-add btn-sm" onclick="addEntry('cert')">+ Add Certification</button>
         </div>
       </div>
+
+      <div class="section-block">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">🤝 Volunteer Work</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="vol-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addEntry('vol')">+ Add Volunteer Role</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">🏆 Awards & Achievements</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div id="award-list"></div>
+          <button class="btn btn-add btn-sm" onclick="addEntry('award')">+ Add Award</button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-block-header" onclick="toggleBlock(this)">
+          <div class="section-block-title">📚 References</div><span class="chevron">▼</span>
+        </div>
+        <div class="section-block-body">
+          <div class="field-group">
+            <label>References note</label>
+            <input type="text" id="f-references" placeholder="Available upon request" oninput="updateCV()">
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <!-- SECTIONS TAB -->
@@ -121,22 +176,24 @@
 
     <!-- DESIGN TAB -->
     <div id="tab-design" class="tab-content">
-      <div class="ai-box">
-        <div class="ai-box-title">✦ AI Color Picker</div>
-        <p>Not sure what palette to use? Let AI suggest one based on your profession.</p>
-        <button class="btn btn-ai btn-sm" style="margin-top:10px;width:100%" onclick="aiSuggestColors()">✦ Generate Palette</button>
+
+      <div class="color-group">
+        <label>Template</label>
+        <div class="template-grid" id="template-grid"></div>
       </div>
+
+      <div class="divider"></div>
 
       <div class="color-group">
         <label>Preset Palettes</label>
         <div class="palette-suggestions" id="palettes"></div>
       </div>
 
-      <div class="color-group">
+      <div class="color-group" style="margin-top:14px">
         <label>Customize Colors</label>
         <div class="color-grid">
           <div class="color-field">
-            <label>Header BG</label>
+            <label>Header</label>
             <div class="color-input-wrap">
               <input type="color" id="c-primary" value="#1a1a2e" oninput="applyColor('primary',this.value)">
               <input class="color-hex" id="c-primary-hex" value="#1a1a2e" oninput="syncColorFromHex('primary',this.value)">
@@ -169,25 +226,20 @@
       <div class="divider"></div>
 
       <div class="color-group">
-        <label>Font Style</label>
+        <label>Font</label>
         <div class="font-grid" id="font-grid"></div>
       </div>
 
-      <div class="divider"></div>
-
-      <div class="color-group">
-        <label>Layout Template</label>
-        <div class="template-grid" id="template-grid"></div>
-      </div>
     </div>
   </aside>
 
-  <main class="preview-area">
+  <!-- PREVIEW -->
+  <main class="preview-area" id="preview-area">
     <div class="preview-toolbar">
       <span class="preview-label">Live Preview</span>
       <div class="zoom-controls">
         <button class="zoom-btn" onclick="zoom(-10)">−</button>
-        <span id="zoom-val">85%</span>
+        <span id="zoom-val">75%</span>
         <button class="zoom-btn" onclick="zoom(10)">+</button>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="printCV()">🖨 Print</button>
@@ -197,37 +249,6 @@
       <div id="cv-document"></div>
     </div>
   </main>
-</div>
-
-<!-- AI MODAL -->
-<div class="modal-overlay" id="ai-modal">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">✦ AI Suggestions</span>
-      <button class="modal-close" onclick="closeAiModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="field-group">
-        <label>Your Profession / Industry</label>
-        <input type="text" id="ai-profession" placeholder="e.g. Software Engineer, Graphic Designer, Nurse...">
-      </div>
-      <div class="field-group">
-        <label>What would you like help with?</label>
-        <select id="ai-task">
-          <option value="colors">Color palette suggestion</option>
-          <option value="sections">Which sections to include</option>
-          <option value="summary">Write a professional summary</option>
-          <option value="all">Everything — full CV suggestion</option>
-        </select>
-      </div>
-      <button class="btn btn-ai" style="width:100%;justify-content:center;margin-bottom:12px" onclick="runAI()">✦ Generate Suggestion</button>
-      <div id="ai-result"></div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeAiModal()">Close</button>
-      <button class="btn btn-primary" id="ai-apply-btn" onclick="applyAiSuggestion()" style="display:none">Apply Suggestion</button>
-    </div>
-  </div>
 </div>
 
 <script src="script.js"></script>
